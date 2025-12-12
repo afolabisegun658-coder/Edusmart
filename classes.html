@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classes | EduSmart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Classes Section</h1>
+    <marquee>🏫 Organize and view class schedules, subjects, and sessions.</marquee>
+  </header>
+
+  <main class="classes-page">
+    <section class="login-panel" id="loginPanel">
+      <h2>Admin Login</h2>
+      <form id="loginForm" class="login-form">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <div class="form-actions">
+          <button class="primary-btn" type="submit">Login</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="lectures-panel" id="lecturesPanel" style="display:none;">
+      <div class="panel-header">
+        <h2>Lectures</h2>
+      </div>
+
+      <form id="addLectureForm" class="add-student-form">
+        <div class="form-row">
+          <input type="text" name="title" placeholder="Lecture title" required>
+          <input type="text" name="subject" placeholder="Subject (e.g. History)" required>
+          <input type="text" name="lecturer" placeholder="Lecturer name">
+        </div>
+        <div class="form-row">
+          <input type="date" name="date">
+          <input type="time" name="time">
+          <input type="text" name="room" placeholder="Room/Location">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary-btn">Add Lecture</button>
+        </div>
+      </form>
+
+      <section class="table-container">
+        <table class="students-table" id="lecturesTable">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Subject</th>
+              <th>Lecturer</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Room</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Title">Introduction to Algebra</td>
+              <td data-label="Subject">Mathematics</td>
+              <td data-label="Lecturer">Mr. John Okonkwo</td>
+              <td data-label="Date">2025-10-10</td>
+              <td data-label="Time">09:00</td>
+              <td data-label="Room">A1</td>
+              <td data-label="Actions"><button type="button" class="delete-btn">Delete</button></td>
+            </tr>
+            <tr>
+              <td data-label="Title">Shakespeare: Romeo & Juliet</td>
+              <td data-label="Subject">English</td>
+              <td data-label="Lecturer">Mrs. Amina Yusuf</td>
+              <td data-label="Date">2025-10-12</td>
+              <td data-label="Time">11:00</td>
+              <td data-label="Room">B3</td>
+              <td data-label="Actions"><button type="button" class="delete-btn">Delete</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <a href="dashboard.html" class="back-btn">⬅ Back to Dashboard</a>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const LOGIN_USER = 'Admin';
+      const LOGIN_PASS = 'Admin123';
+      const loginPanel = document.getElementById('loginPanel');
+      const lecturesPanel = document.getElementById('lecturesPanel');
+      const loginForm = document.getElementById('loginForm');
+
+      function isLoggedIn(){ return sessionStorage.getItem('edu_logged') === '1'; }
+      function showPanel(){
+        if(isLoggedIn()){ loginPanel.style.display='none'; lecturesPanel.style.display=''; }
+        else { loginPanel.style.display=''; lecturesPanel.style.display='none'; }
+      }
+
+      loginForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value;
+        if(user === LOGIN_USER && pass === LOGIN_PASS){ sessionStorage.setItem('edu_logged','1'); showPanel(); }
+        else alert('Invalid credentials');
+      });
+
+      // Lectures add/delete
+      const addForm = document.getElementById('addLectureForm');
+      const tbody = document.querySelector('#lecturesTable tbody');
+
+      function createCell(label, text){ const td=document.createElement('td'); td.setAttribute('data-label', label); td.textContent=text; return td; }
+      function createActionCell(){ const td=document.createElement('td'); td.setAttribute('data-label','Actions'); const btn=document.createElement('button'); btn.type='button'; btn.className='delete-btn'; btn.textContent='Delete'; td.appendChild(btn); return td; }
+
+      tbody.addEventListener('click', function(e){ if(e.target && e.target.classList.contains('delete-btn')){ const row=e.target.closest('tr'); if(row && confirm('Delete this lecture?')) row.remove(); } });
+
+      addForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const title = addForm.title.value.trim(); if(!title){ alert('Please enter a title'); return; }
+        const subject = addForm.subject.value.trim();
+        const lecturer = addForm.lecturer.value.trim();
+        const date = addForm.date.value;
+        const time = addForm.time.value;
+        const room = addForm.room.value.trim();
+
+        const tr = document.createElement('tr');
+        tr.appendChild(createCell('Title', title));
+        tr.appendChild(createCell('Subject', subject));
+        tr.appendChild(createCell('Lecturer', lecturer));
+        tr.appendChild(createCell('Date', date));
+        tr.appendChild(createCell('Time', time));
+        tr.appendChild(createCell('Room', room));
+        tr.appendChild(createActionCell());
+
+        tbody.appendChild(tr); addForm.reset();
+      });
+
+      showPanel();
+    })();
+  </script>
+</body>
+</html>

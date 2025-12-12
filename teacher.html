@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teachers | EduSmart</title>
+  <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Teachers Directory</h1>
+    <marquee>👩‍🏫 Manage teachers, assignments, and performance reports here.</marquee>
+  </header>
+
+  <main class="teachers-page">
+    <section class="login-panel" id="loginPanel">
+      <h2>Admin Login</h2>
+      <form id="loginForm" class="login-form">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <div class="form-actions">
+          <button class="primary-btn" type="submit">Login</button>
+        </div>
+      </form>
+      
+    </section>
+
+    <section class="teacher-panel" id="teacherPanel" style="display:none;">
+      <div class="panel-header">
+        <h2>Teacher Records</h2>
+        <div>
+          <button id="logoutBtn" class="delete-btn">Logout</button>
+        </div>
+      </div>
+
+      <form id="addTeacherForm" class="add-student-form">
+        <div class="form-row">
+          <input type="text" name="name" placeholder="Full name" required>
+          <input type="text" name="subject" placeholder="Subject (e.g. Mathematics)" required>
+          <input type="number" name="year" placeholder="Year joined">
+        </div>
+        <div class="form-row">
+          <input type="number" name="performance" placeholder="Performance (%)" min="0" max="100">
+          <input type="text" name="contact" placeholder="Contact info">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary-btn">Add Teacher</button>
+        </div>
+      </form>
+
+      <div class="table-and-chart">
+        <div class="table-container">
+          <table class="students-table" id="teachersTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Subject</th>
+                <th>Year Joined</th>
+                <th>Performance (%)</th>
+                <th>Contact</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Name">Mrs. Amina Yusuf</td>
+                <td data-label="Subject">English</td>
+                <td data-label="Year Joined">2018</td>
+                <td data-label="Performance">82</td>
+                <td data-label="Contact">+234 801 111 2222</td>
+                <td data-label="Actions"><button type="button" class="delete-btn">Delete</button></td>
+              </tr>
+              <tr>
+                <td data-label="Name">Mr. John Okonkwo</td>
+                <td data-label="Subject">Mathematics</td>
+                <td data-label="Year Joined">2016</td>
+                <td data-label="Performance">91</td>
+                <td data-label="Contact">+234 802 222 3333</td>
+                <td data-label="Actions"><button type="button" class="delete-btn">Delete</button></td>
+              </tr>
+              <tr>
+                <td data-label="Name">Ms. Chioma Eze</td>
+                <td data-label="Subject">Biology</td>
+                <td data-label="Year Joined">2020</td>
+                <td data-label="Performance">76</td>
+                <td data-label="Contact">+234 803 333 4444</td>
+                <td data-label="Actions"><button type="button" class="delete-btn">Delete</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-box">
+          <h3>Teachers Performance</h3>
+          <canvas id="performanceChart" width="400" height="250"></canvas>
+        </div>
+      </div>
+
+      <a href="dashboard.html" class="back-btn">⬅ Back to Dashboard</a>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const LOGIN_USER = 'Admin';
+      const LOGIN_PASS = 'Admin123';
+
+      const loginPanel = document.getElementById('loginPanel');
+      const teacherPanel = document.getElementById('teacherPanel');
+      const loginForm = document.getElementById('loginForm');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      // Check session
+      function isLoggedIn(){
+        return sessionStorage.getItem('edu_logged') === '1';
+      }
+
+      function showPanel(){
+        if(isLoggedIn()){
+          loginPanel.style.display = 'none';
+          teacherPanel.style.display = '';
+          updateChart();
+        } else {
+          loginPanel.style.display = '';
+          teacherPanel.style.display = 'none';
+        }
+      }
+
+      loginForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value;
+        if(user === LOGIN_USER && pass === LOGIN_PASS){
+          sessionStorage.setItem('edu_logged', '1');
+          showPanel();
+        } else {
+          alert('Invalid credentials');
+        }
+      });
+
+      logoutBtn.addEventListener('click', function(){
+        sessionStorage.removeItem('edu_logged');
+        showPanel();
+      });
+
+      // Teacher add/delete and chart
+      const addForm = document.getElementById('addTeacherForm');
+      const tbody = document.querySelector('#teachersTable tbody');
+      let chart = null;
+
+      function getDataForChart(){
+        const names = [];
+        const scores = [];
+        document.querySelectorAll('#teachersTable tbody tr').forEach(tr => {
+          const name = tr.querySelector('td[data-label="Name"]').textContent;
+          const perf = parseFloat(tr.querySelector('td[data-label="Performance"]').textContent) || 0;
+          names.push(name);
+          scores.push(perf);
+        });
+        return { names, scores };
+      }
+
+      function updateChart(){
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const d = getDataForChart();
+        if(chart) chart.destroy();
+        chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: d.names,
+            datasets: [{
+              label: 'Performance (%)',
+              data: d.scores,
+              backgroundColor: 'rgba(0,123,255,0.7)'
+            }]
+          },
+          options: { scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+      }
+
+      function createCell(label, text){
+        const td = document.createElement('td');
+        td.setAttribute('data-label', label);
+        td.textContent = text;
+        return td;
+      }
+
+      function createActionCell(){
+        const td = document.createElement('td');
+        td.setAttribute('data-label', 'Actions');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'delete-btn';
+        btn.textContent = 'Delete';
+        td.appendChild(btn);
+        return td;
+      }
+
+      tbody.addEventListener('click', function(e){
+        if(e.target && e.target.classList.contains('delete-btn')){
+          const row = e.target.closest('tr');
+          if(row && confirm('Delete this teacher?')){ row.remove(); updateChart(); }
+        }
+      });
+
+      addForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const name = addForm.name.value.trim();
+        if(!name){ alert('Please enter the teacher name'); return; }
+        const subject = addForm.subject.value.trim();
+        const year = addForm.year.value.trim();
+        const performance = addForm.performance.value.trim() || '0';
+        const contact = addForm.contact.value.trim();
+
+        const tr = document.createElement('tr');
+        tr.appendChild(createCell('Name', name));
+        tr.appendChild(createCell('Subject', subject));
+        tr.appendChild(createCell('Year Joined', year));
+        tr.appendChild(createCell('Performance', performance));
+        tr.appendChild(createCell('Contact', contact));
+        tr.appendChild(createActionCell());
+
+        tbody.appendChild(tr);
+        addForm.reset();
+        updateChart();
+      });
+
+      // Initialize
+      showPanel();
+    })();
+  </script>
+</body>
+</html>

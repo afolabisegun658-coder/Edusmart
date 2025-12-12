@@ -1,0 +1,293 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #f6f8fb;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: linear-gradient(90deg, #007bff, #00c6ff);
+  color: white;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  position: relative;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+marquee {
+  font-weight: 500;
+  color: #fff;
+  font-size: 1rem;
+  margin-top: 8px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  padding: 2rem;
+  flex-grow: 1;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  text-decoration: none;
+  color: #333;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+.card i {
+  font-size: 2rem;
+  color: #007bff;
+  margin-bottom: 10px;
+  transition: transform 0.3s ease;
+}
+
+.card:hover i {
+  transform: scale(1.2);
+}
+
+.card h3 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  color: #222;
+}
+
+.card p {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+footer {
+  background: #0d1b2a;
+  color: white;
+  text-align: center;
+  padding: 1.2rem 1rem;
+  margin-top: auto;
+}
+
+.social-links {
+  margin-top: 10px;
+}
+
+.social-links a {
+  color: white;
+  margin: 0 10px;
+  font-size: 1.3rem;
+  transition: color 0.3s ease;
+}
+
+.social-links a:hover {
+  color: #00c6ff;
+}
+
+.back-btn {
+  display: inline-block;
+  margin: 2rem auto;
+  background: #007bff;
+  color: #fff;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #0056b3;
+}
+
+/* Students table styling */
+.students-page {
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.table-container {
+  width: 100%;
+  max-width: 1100px;
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(13,27,42,0.06);
+}
+
+.table-container h2 {
+  margin-bottom: 1rem;
+  color: #222;
+}
+
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+.students-table thead th {
+  text-align: left;
+  padding: 12px 10px;
+  background: linear-gradient(90deg, #f0f6ff, #e8fbff);
+  color: #0d1b2a;
+  font-weight: 600;
+  border-bottom: 2px solid #eef5ff;
+}
+
+.students-table tbody td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #f1f4f8;
+  color: #444;
+}
+
+.students-table tbody tr:hover {
+  background: #fbfdff;
+}
+
+@media (max-width: 720px) {
+  .students-table thead {
+    display: none;
+  }
+
+  .students-table, .students-table tbody, .students-table tr, .students-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .students-table tr {
+    margin-bottom: 1rem;
+    border: 1px solid #eef5ff;
+    border-radius: 8px;
+    padding: 0.5rem;
+  }
+
+  .students-table td {
+    text-align: right;
+    padding-left: 50%;
+    position: relative;
+  }
+
+  .students-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 12px;
+    width: calc(50% - 24px);
+    text-align: left;
+    font-weight: 600;
+    color: #222;
+  }
+}
+
+/* Form + buttons */
+.add-student-form {
+  margin-bottom: 1rem;
+  background: #f8fbff;
+  padding: 0.9rem;
+  border-radius: 10px;
+}
+
+.add-student-form .form-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.add-student-form input[type="text"],
+.add-student-form input[type="number"],
+.add-student-form select {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #e6eef8;
+  background: white;
+}
+
+.form-actions {
+  text-align: right;
+}
+
+.primary-btn {
+  background: #007bff;
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.primary-btn:hover { background: #0062cc }
+
+.delete-btn {
+  background: #ff4d4f;
+  color: #fff;
+  border: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background: #17a2b8;
+  color: #fff;
+  border: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.csv-controls { display:flex; gap:0.6rem; align-items:center; margin:0.8rem 0 }
+.import-label { display:inline-block }
+
+.delete-btn:hover { opacity: 0.9 }
+
+@media (max-width: 720px) {
+  .add-student-form .form-row { flex-direction: column }
+  .form-actions { text-align: center }
+}
+
+/* Teacher panel and login */
+.login-panel, .teacher-panel {
+  max-width: 1100px;
+  margin: 1.5rem auto;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(13,27,42,0.04);
+}
+
+.login-form { display:flex; gap:0.6rem; align-items:center }
+.login-form input { padding:0.6rem 0.8rem; border-radius:8px; border:1px solid #e6eef8 }
+.login-form .form-actions { margin-left: 0 }
+.login-hint { margin-top:0.6rem; color:#555 }
+
+.panel-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem }
+.table-and-chart { display:flex; gap:1rem; align-items:flex-start }
+.chart-box { flex: 0 0 420px; background:#fff; padding:1rem; border-radius:10px }
+.chart-box h3 { margin-top:0 }
+
+@media (max-width: 960px) {
+  .table-and-chart { flex-direction:column }
+  .chart-box { width:100% }
+}

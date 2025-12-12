@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Students | EduSmart</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Students Directory</h1>
+    <marquee>📚 Education is the key</marquee>
+  </header>
+
+  <main class="students-page">
+    <section class="table-container">
+      <h2>Student Records</h2>
+
+      <form id="addStudentForm" class="add-student-form">
+        <div class="form-row">
+          <input type="text" name="name" placeholder="Full name" required>
+          <input type="text" name="klass" placeholder="Class (e.g. JSS 1)" required>
+          <input type="number" name="year" placeholder="Year of admission">
+        </div>
+        <div class="form-row">
+          <input type="number" name="age" placeholder="Age" min="1">
+          <input type="number" name="progress" placeholder="Progress (%)" min="0" max="100">
+          <select name="sex">
+            <option value="M">M</option>
+            <option value="F">F</option>
+          </select>
+          <input type="text" name="guardian" placeholder="Guardian contact">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary-btn">Add Student</button>
+        </div>
+      </form>
+
+      <div class="csv-controls">
+        <button id="exportCsvBtn" class="primary-btn">Export CSV</button>
+        <label class="import-label primary-btn" for="importFile">Import CSV</label>
+        <input type="file" id="importFile" accept=".csv,text/csv" style="display:none">
+      </div>
+
+      <div class="table-and-chart">
+        <div class="table-container">
+          <table class="students-table" id="studentsTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Year of Admission</th>
+            <th>Age</th>
+            <th>Progress (%)</th>
+            <th>Sex</th>
+            <th>Guardian Contact</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Name">Amaka Okoye</td>
+            <td data-label="Class">JSS 2</td>
+            <td data-label="Year of Admission">2021</td>
+            <td data-label="Age">13</td>
+            <td data-label="Progress">82</td>
+            <td data-label="Sex">F</td>
+            <td data-label="Guardian Contact">+234 801 234 5678 (Mrs. Okoye)</td>
+            <td data-label="Actions"><button type="button" class="edit-btn">Edit</button> <button type="button" class="delete-btn">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="Name">Daniel Adebayo</td>
+            <td data-label="Class">SS 1</td>
+            <td data-label="Year of Admission">2020</td>
+            <td data-label="Age">15</td>
+            <td data-label="Progress">75</td>
+            <td data-label="Sex">M</td>
+            <td data-label="Guardian Contact">+234 802 345 6789 (Mr. Adebayo)</td>
+            <td data-label="Actions"><button type="button" class="edit-btn">Edit</button> <button type="button" class="delete-btn">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="Name">Grace Nnaji</td>
+            <td data-label="Class">JSS 3</td>
+            <td data-label="Year of Admission">2022</td>
+            <td data-label="Age">14</td>
+            <td data-label="Progress">68</td>
+            <td data-label="Sex">F</td>
+            <td data-label="Guardian Contact">+234 803 456 7890 (Mrs. Nnaji)</td>
+            <td data-label="Actions"><button type="button" class="edit-btn">Edit</button> <button type="button" class="delete-btn">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="Name">Samuel Kuti</td>
+            <td data-label="Class">SS 2</td>
+            <td data-label="Year of Admission">2019</td>
+            <td data-label="Age">16</td>
+            <td data-label="Progress">89</td>
+            <td data-label="Sex">M</td>
+            <td data-label="Guardian Contact">+234 804 567 8901 (Mr. Kuti)</td>
+            <td data-label="Actions"><button type="button" class="edit-btn">Edit</button> <button type="button" class="delete-btn">Delete</button></td>
+          </tr>
+          <tr>
+            <td data-label="Name">Linda Eze</td>
+            <td data-label="Class">JSS 1</td>
+            <td data-label="Year of Admission">2023</td>
+            <td data-label="Age">11</td>
+            <td data-label="Progress">54</td>
+            <td data-label="Sex">F</td>
+            <td data-label="Guardian Contact">+234 805 678 9012 (Mrs. Eze)</td>
+            <td data-label="Actions"><button type="button" class="edit-btn">Edit</button> <button type="button" class="delete-btn">Delete</button></td>
+          </tr>
+        </tbody>
+      </table>
+        </div>
+
+        <div class="chart-box">
+          <h3>Students Progress</h3>
+          <canvas id="studentsChart" width="500" height="300"></canvas>
+        </div>
+      </div>
+
+      <a href="dashboard.html" class="back-btn">⬅ Back to Dashboard</a>
+    </section>
+  </main>
+  <script>
+    (function(){
+      const STORAGE_KEY = 'edu_students';
+      const form = document.getElementById('addStudentForm');
+      const tbody = document.querySelector('.students-table tbody');
+      const canvas = document.getElementById('studentsChart');
+      const exportBtn = document.getElementById('exportCsvBtn');
+      const importFile = document.getElementById('importFile');
+      let chart = null;
+      let editingRow = null;
+
+      function createCell(label, text){
+        const td = document.createElement('td');
+        td.setAttribute('data-label', label);
+        td.textContent = text;
+        return td;
+      }
+
+      function createActionCell(){
+        const td = document.createElement('td');
+        td.setAttribute('data-label', 'Actions');
+        const edit = document.createElement('button');
+        edit.type = 'button'; edit.className = 'edit-btn'; edit.textContent = 'Edit';
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'delete-btn'; del.textContent = 'Delete';
+        td.appendChild(edit); td.appendChild(document.createTextNode(' ')); td.appendChild(del);
+        return td;
+      }
+
+      function rowToObj(tr){
+        const get = label => {
+          const td = tr.querySelector(`td[data-label="${label}"]`);
+          return td ? td.textContent : '';
+        };
+        return {
+          name: get('Name'), klass: get('Class'), year: get('Year of Admission'),
+          age: get('Age'), progress: get('Progress') || '0', sex: get('Sex'), guardian: get('Guardian Contact')
+        };
+      }
+
+      function saveToStorage(){
+        const arr = [];
+        document.querySelectorAll('#studentsTable tbody tr').forEach(tr => arr.push(rowToObj(tr)));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      }
+
+      function renderStudents(arr){
+        tbody.innerHTML = '';
+        arr.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.appendChild(createCell('Name', item.name));
+          tr.appendChild(createCell('Class', item.klass));
+          tr.appendChild(createCell('Year of Admission', item.year));
+          tr.appendChild(createCell('Age', item.age));
+          tr.appendChild(createCell('Progress', item.progress));
+          tr.appendChild(createCell('Sex', item.sex));
+          tr.appendChild(createCell('Guardian Contact', item.guardian));
+          tr.appendChild(createActionCell());
+          tbody.appendChild(tr);
+        });
+      }
+
+      function loadFromStorage(){
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw){
+          try{ const arr = JSON.parse(raw); if(Array.isArray(arr)) renderStudents(arr); }
+          catch(e){ console.error('Invalid storage data', e); }
+        } else {
+          const initial = [];
+          document.querySelectorAll('#studentsTable tbody tr').forEach(tr => initial.push(rowToObj(tr)));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+        }
+      }
+
+      function getChartData(){
+        const names = []; const scores = [];
+        document.querySelectorAll('#studentsTable tbody tr').forEach(tr => {
+          const nameTd = tr.querySelector('td[data-label="Name"]');
+          const progressTd = tr.querySelector('td[data-label="Progress"]');
+          const name = nameTd ? nameTd.textContent : '';
+          const score = progressTd ? parseFloat(progressTd.textContent) || 0 : 0;
+          names.push(name); scores.push(score);
+        });
+        return { names, scores };
+      }
+
+      function updateChart(){
+        if(!canvas) return; const ctx = canvas.getContext('2d'); const data = getChartData();
+        if(chart) chart.destroy();
+        chart = new Chart(ctx, { type: 'bar', data: { labels: data.names, datasets: [{ label: 'Progress (%)', data: data.scores, backgroundColor: 'rgba(0,123,255,0.7)' }] }, options: { scales: { y: { beginAtZero: true, max: 100 } }, responsive: true, maintainAspectRatio: false } });
+      }
+
+      // Edit / Delete / CSV actions using event delegation
+      tbody.addEventListener('click', function(e){
+        const row = e.target.closest('tr');
+        if(!row) return;
+        if(e.target.classList.contains('delete-btn')){
+          if(confirm('Delete this student?')){ row.remove(); saveToStorage(); updateChart(); }
+          return;
+        }
+        if(e.target.classList.contains('edit-btn')){
+          // populate form with row values and switch to update mode
+          editingRow = row;
+          const obj = rowToObj(row);
+          form.name.value = obj.name; form.klass.value = obj.klass; form.year.value = obj.year;
+          form.age.value = obj.age; if(form.progress) form.progress.value = obj.progress; form.sex.value = obj.sex; form.guardian.value = obj.guardian;
+          // change submit button
+          const btn = form.querySelector('.primary-btn'); btn.textContent = 'Update Student'; btn.dataset.update = '1';
+          return;
+        }
+      });
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const name = form.name.value.trim(); if(!name){ alert('Please enter the student name'); return; }
+        const klass = form.klass.value.trim(); const year = form.year.value.trim(); const age = form.age.value.trim();
+        const progress = form.progress ? (form.progress.value.trim() || '0') : '0'; const sex = form.sex.value; const guardian = form.guardian.value.trim();
+
+        const btn = form.querySelector('.primary-btn');
+        if(btn.dataset.update === '1' && editingRow){
+          // update existing row
+          editingRow.querySelector('td[data-label="Name"]').textContent = name;
+          editingRow.querySelector('td[data-label="Class"]').textContent = klass;
+          editingRow.querySelector('td[data-label="Year of Admission"]').textContent = year;
+          editingRow.querySelector('td[data-label="Age"]').textContent = age;
+          editingRow.querySelector('td[data-label="Progress"]').textContent = progress;
+          editingRow.querySelector('td[data-label="Sex"]').textContent = sex;
+          editingRow.querySelector('td[data-label="Guardian Contact"]').textContent = guardian;
+          // reset form state
+          btn.textContent = 'Add Student'; delete btn.dataset.update; editingRow = null; form.reset(); saveToStorage(); updateChart();
+          return;
+        }
+
+        const tr = document.createElement('tr');
+        tr.appendChild(createCell('Name', name)); tr.appendChild(createCell('Class', klass)); tr.appendChild(createCell('Year of Admission', year));
+        tr.appendChild(createCell('Age', age)); tr.appendChild(createCell('Progress', progress)); tr.appendChild(createCell('Sex', sex)); tr.appendChild(createCell('Guardian Contact', guardian)); tr.appendChild(createActionCell());
+        tbody.appendChild(tr); form.reset(); saveToStorage(); updateChart();
+      });
+
+      // CSV Export
+      exportBtn.addEventListener('click', function(){
+        const arr = [];
+        document.querySelectorAll('#studentsTable tbody tr').forEach(tr => arr.push(rowToObj(tr)));
+        if(arr.length === 0){ alert('No students to export'); return; }
+        const headers = ['Name','Class','Year of Admission','Age','Progress','Sex','Guardian Contact'];
+        const csv = [headers.join(',')].concat(arr.map(r => headers.map(h => `"${(r[h.toLowerCase().replace(/ /g,'') ] || r[h.toLowerCase().replace(/ /g,'') ])}"`).join(','))).join('\n');
+        // simplified CSV creation: build rows in same order using object keys
+        const csvRows = [];
+        csvRows.push(headers.join(','));
+        arr.forEach(r => csvRows.push([r.name, r.klass, r.year, r.age, r.progress, r.sex, r.guardian].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')));
+        const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'students.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      });
+
+      // CSV Import
+      importFile.addEventListener('change', function(e){
+        const file = e.target.files[0]; if(!file) return; const reader = new FileReader();
+        reader.onload = function(){
+          const text = reader.result;
+          const rows = text.split(/\r?\n/).map(r => r.trim()).filter(r => r.length);
+          if(rows.length < 2){ alert('CSV has no data'); return; }
+          const headers = rows[0].split(',').map(h => h.replace(/(^"|"$)/g,'').trim());
+          const items = [];
+          for(let i=1;i<rows.length;i++){
+            const cols = rows[i].split(',').map(c => c.replace(/(^"|"$)/g,'').trim());
+            if(cols.length < headers.length) continue;
+            const item = { name: cols[0], klass: cols[1], year: cols[2], age: cols[3], progress: cols[4], sex: cols[5], guardian: cols[6] };
+            items.push(item);
+          }
+          if(items.length===0){ alert('No valid rows parsed'); return; }
+          // Ask whether to append or replace
+          if(confirm('Replace existing students with imported data? Click Cancel to append.')){
+            renderStudents(items); saveToStorage(); updateChart();
+          } else {
+            const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const merged = current.concat(items);
+            renderStudents(merged); saveToStorage(); updateChart();
+          }
+          importFile.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Initialize
+      loadFromStorage(); updateChart();
+    })();
+  </script>
+</body>
+</html>
